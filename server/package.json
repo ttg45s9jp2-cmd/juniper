@@ -1,0 +1,13 @@
+{
+  "name": "juniper-server",
+  "version": "1.0.0",
+  "description": "Juniper wellness app backend — Kamil builds this",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "TODO": "add your framework of choice here"
+  }
+}

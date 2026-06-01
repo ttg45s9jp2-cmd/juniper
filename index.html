@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Juniper">
+<meta name="theme-color" content="#D4537E">
+<meta name="description" content="Juniper — your personal wellness companion">
+<title>Juniper</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:5000;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+  <div style="max-width:430px;margin:0 auto;padding:60px 28px 48px;display:flex;flex-direction:column;min-height:100vh;">
+    <div style="text-align:center;margin-bottom:40px;">
+      <div style="font-size:52px;margin-bottom:16px;">🌸</div>
+      <div style="font-size:28px;font-weight:700;letter-spacing:-0.5px;color:var(--text);">Welcome</div>
+      <div style="font-size:15px;color:var(--text-2);margin-top:8px;line-height:1.6;">This is your personal wellness space.<br>Let's set it up just for you.</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-bottom:36px;" id="ob-steps">
+      <div class="ob-step ob-step-active"></div>
+      <div class="ob-step"></div>
+      <div class="ob-step"></div>
+      <div class="ob-step"></div>
+    </div>
+    <!-- Step 1 -->
+    <div id="ob-step-1">
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--text);">What's your name?</div>
+      <div style="font-size:14px;color:var(--text-2);margin-bottom:20px;line-height:1.5;">This is just for you — your app will greet you personally every day.</div>
+      <input type="text" id="ob-name" placeholder="Your first name" maxlength="30" style="margin-bottom:24px;">
+      <button class="ob-next-btn" onclick="obNext(1)">Continue &#8594;</button>
+    </div>
+    <!-- Step 2 -->
+    <div id="ob-step-2" style="display:none;">
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--text);">What's your starting weight?</div>
+      <div style="font-size:14px;color:var(--text-2);margin-bottom:20px;line-height:1.5;">This becomes your baseline — every bit of progress is measured from here.</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <input type="number" id="ob-start" placeholder="e.g. 75" step="0.1" min="40" max="250" style="flex:1;font-size:22px;font-weight:600;">
+        <span style="font-size:18px;color:var(--text-2);font-weight:500;">kg</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:24px;">You can update this any time in the Progress tab.</div>
+      <button class="ob-next-btn" onclick="obNext(2)">Continue &#8594;</button>
+      <button class="ob-back-btn" onclick="obBack(2)">&#8592; Back</button>
+    </div>
+    <!-- Step 3 -->
+    <div id="ob-step-3" style="display:none;">
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--text);">What's your goal weight?</div>
+      <div style="font-size:14px;color:var(--text-2);margin-bottom:20px;line-height:1.5;">Your first milestone. You can update it as you get closer &#8212; there's no rush. 🌱</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <input type="number" id="ob-goal" placeholder="e.g. 65" step="0.1" min="40" max="250" oninput="previewGoalWarning()" style="flex:1;font-size:22px;font-weight:600;">
+        <span style="font-size:18px;color:var(--text-2);font-weight:500;">kg</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:16px;">Your goal is personal &#8212; this app will support you toward it, whatever it is.</div>
+      <div id="ob-goal-warning" style="display:none;background:var(--pink-light);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--pink-dark);line-height:1.6;margin-bottom:16px;"></div>
+      <button class="ob-next-btn" onclick="obNext(3)">Continue &#8594;</button>
+      <button class="ob-back-btn" onclick="obBack(3)">&#8592; Back</button>
+    </div>
+    <!-- Step 4 -->
+    <div id="ob-step-4" style="display:none;">
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px;color:var(--text);">What do you enjoy?</div>
+      <div style="font-size:14px;color:var(--text-2);margin-bottom:16px;line-height:1.5;">Pick a few to start. We'll create a weekly plan you can fully customise day-by-day afterwards. 🌸</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">I'd like to do 💚</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;" id="ob-likes-grid">
+        <button class="ob-pref-btn" data-val="pilates"  onclick="obTogglePick(this)">🧘 Pilates</button>
+        <button class="ob-pref-btn" data-val="running"  onclick="obTogglePick(this)">🏃 Running / C25K</button>
+        <button class="ob-pref-btn" data-val="strength" onclick="obTogglePick(this)">💪 Strength training</button>
+        <button class="ob-pref-btn" data-val="yoga"     onclick="obTogglePick(this)">🌿 Yoga</button>
+        <button class="ob-pref-btn" data-val="walking"  onclick="obTogglePick(this)">🚶 Walking</button>
+        <button class="ob-pref-btn" data-val="cycling"  onclick="obTogglePick(this)">🚴 Cycling</button>
+        <button class="ob-pref-btn" data-val="swimming" onclick="obTogglePick(this)">🏊 Swimming</button>
+        <button class="ob-pref-btn" data-val="dancing"  onclick="obTogglePick(this)">💃 Dancing</button>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">How many days per week?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;" id="ob-days-grid">
+        <button class="ob-pref-btn ob-day-btn" data-val="3" onclick="obSelectDays(this)">3 days</button>
+        <button class="ob-pref-btn ob-day-btn" data-val="4" onclick="obSelectDays(this)">4 days</button>
+        <button class="ob-pref-btn ob-day-btn ob-pref-active" data-val="5" onclick="obSelectDays(this)">5 days</button>
+        <button class="ob-pref-btn ob-day-btn" data-val="6" onclick="obSelectDays(this)">6 days</button>
+        <button class="ob-pref-btn ob-day-btn" data-val="7" onclick="obSelectDays(this)">Every day</button>
+      </div>
+      <button class="ob-next-btn" onclick="obFinish()">Let's go! 🌸</button>
+      <button class="ob-back-btn" onclick="obBack(4)">&#8592; Back</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Polaroid modal -->
+  <div id="polaroid-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:flex-end;justify-content:center;">
+    <div style="background:var(--surface);border-radius:22px 22px 0 0;padding:24px 20px 32px;width:100%;max-width:430px;">
+      <div style="font-size:17px;font-weight:700;margin-bottom:4px;">Add a polaroid? 📸</div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px;">Capture this moment alongside your check-in.</div>
+      <div id="polaroid-preview-wrap" style="display:none;margin-bottom:14px;text-align:center;">
+        <img id="polaroid-preview" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:cover;" alt="preview"/>
+      </div>
+      <button class="save-btn" onclick="document.getElementById('polaroid-file').click()" style="margin-bottom:10px;background:var(--bg);color:var(--text);border:0.5px solid var(--border-mid);">📷 Choose photo</button>
+      <input type="file" id="polaroid-file" accept="image/*" style="display:none;" onchange="previewPolaroid(event)">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">How are you feeling? (optional caption)</label>
+        <input type="text" id="polaroid-caption" placeholder="e.g. Feeling strong today! 💪">
+      </div>
+      <button class="save-btn" onclick="savePolaroid()" style="margin-bottom:10px;">Save polaroid 🌸</button>
+      <button class="save-btn" onclick="closePolaroidModal()" style="background:none;border:none;color:var(--text-2);font-size:14px;">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:2000;align-items:center;justify-content:center;flex-direction:column;padding:20px;">
+    <button onclick="closeLightbox()" style="position:absolute;top:20px;right:20px;background:none;border:none;color:white;font-size:28px;cursor:pointer;">&#215;</button>
+    <img id="lightbox-img" style="max-width:100%;max-height:65vh;border-radius:4px;object-fit:contain;" alt="progress photo"/>
+    <div id="lightbox-caption" style="color:white;font-size:15px;margin-top:14px;text-align:center;max-width:300px;line-height:1.5;"></div>
+    <div id="lightbox-date" style="color:rgba(255,255,255,0.5);font-size:12px;margin-top:6px;"></div>
+    <button id="lightbox-del" style="margin-top:20px;background:none;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.7);padding:8px 18px;border-radius:99px;font-size:13px;cursor:pointer;">Delete this polaroid</button>
+  </div>
+
+  <div class="header">
+    <div class="header-title" id="header-greeting">Hi there 🌸</div>
+    <div class="header-sub" id="date-display"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="section active">
+      <div class="focus-card">
+        <div class="focus-label">Today's focus</div>
+        <div class="focus-activity" id="today-activity"></div>
+        <div class="focus-desc" id="today-desc"></div>
+        <div class="focus-cheer" id="today-cheer"></div>
+      </div>
+      <div class="water-card">
+        <div class="water-label">💧 Today's hydration</div>
+        <div class="water-amount" id="water-amount">0 <span>of 2.0 L</span></div>
+        <div class="water-prog-wrap"><div class="water-prog-fill" id="water-prog" style="width:0%"></div></div>
+        <div class="water-done" id="water-done">🎉 Daily goal reached!</div>
+        <div class="water-btns">
+          <button class="water-btn" onclick="addWater(250)">
+            <svg class="water-btn-icon" viewBox="0 0 40 40" fill="none">
+              <rect x="7" y="15" width="20" height="18" rx="3" fill="#E8C9A8" stroke="#B07848" stroke-width="1.5"/>
+              <path d="M27 19 Q35 19 35 24 Q35 29 27 29" stroke="#B07848" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <rect x="7" y="33" width="20" height="2.5" rx="1.2" fill="#B07848"/>
+              <path d="M14 11 Q14 8 17 8 Q17 5 20 5 Q20 8 23 8 Q23 11 23 11" stroke="#C8824E" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <ellipse cx="17" cy="20" rx="3" ry="2" fill="#C8704A" opacity="0.3"/>
+            </svg>
+            <span class="water-btn-label">Tea</span>
+            <span class="water-btn-ml">250ml</span>
+          </button>
+          <button class="water-btn" onclick="addWater(200)">
+            <svg class="water-btn-icon" viewBox="0 0 40 40" fill="none">
+              <path d="M12 10 L14 34 Q14 36 17 36 L23 36 Q26 36 26 34 L28 10 Z" fill="#D4EEF7" stroke="#7BC0DC" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M13 17 L27 17 L26 34 Q26 35.5 23 35.5 L17 35.5 Q14 35.5 14 34 Z" fill="#9DD4EA" opacity="0.5"/>
+              <ellipse cx="20" cy="17" rx="3" ry="1" fill="white" opacity="0.6"/>
+            </svg>
+            <span class="water-btn-label">Sm. glass</span>
+            <span class="water-btn-ml">200ml</span>
+          </button>
+          <button class="water-btn" onclick="addWater(300)">
+            <svg class="water-btn-icon" viewBox="0 0 40 40" fill="none">
+              <path d="M11 8 L13.5 34 Q13.5 36.5 17 36.5 L23 36.5 Q26.5 36.5 26.5 34 L29 8 Z" fill="#D4EEF7" stroke="#7BC0DC" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M12.2 16 L27.8 16 L26.5 34 Q26.5 36 23 36 L17 36 Q13.5 36 13.5 34 Z" fill="#9DD4EA" opacity="0.5"/>
+              <ellipse cx="20" cy="16" rx="3.5" ry="1.2" fill="white" opacity="0.6"/>
+            </svg>
+            <span class="water-btn-label">Lg. glass</span>
+            <span class="water-btn-ml">300ml</span>
+          </button>
+          <button class="water-btn" onclick="addWater(500)">
+            <svg class="water-btn-icon" viewBox="0 0 40 40" fill="none">
+              <rect x="14" y="4" width="12" height="5" rx="1.5" fill="#A8A8B0" stroke="#888890" stroke-width="1"/>
+              <rect x="15" y="5.5" width="10" height="1" rx="0.5" fill="#C8C8D0"/>
+              <rect x="15" y="7" width="10" height="1" rx="0.5" fill="#C8C8D0"/>
+              <rect x="15" y="9" width="10" height="4" rx="1" fill="#E8A0B8" stroke="#C87090" stroke-width="1.2"/>
+              <path d="M12 13 Q11 14 11 16 L11 34 Q11 36.5 14 36.5 L26 36.5 Q29 36.5 29 34 L29 16 Q29 14 28 13 Z" fill="#F0C0D4" stroke="#C87090" stroke-width="1.3"/>
+              <path d="M11.5 22 L11.5 34 Q11.5 36 14 36 L26 36 Q28.5 36 28.5 34 L28.5 22 Z" fill="#E08090" opacity="0.4"/>
+              <rect x="13.5" y="15" width="3" height="14" rx="1.5" fill="white" opacity="0.25"/>
+              <rect x="11" y="24" width="18" height="5" fill="#D4537E" opacity="0.15"/>
+              <text x="17.5" y="28" font-size="5" fill="#D4537E" opacity="0.7">&#9825;</text>
+            </svg>
+            <span class="water-btn-label">Bottle</span>
+            <span class="water-btn-ml">500ml</span>
+          </button>
+        </div>
+        <button class="water-undo" onclick="undoWater()">&#8629; Undo last</button>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">Current weight</div><div class="metric-val" id="ov-weight">&#8211;<span> kg</span></div><div class="metric-sub" id="ov-start-sub">Start: &#8211;</div></div>
+        <div class="metric"><div class="metric-label">Progress made</div><div class="metric-val" id="ov-lost">0.0<span> kg</span></div><div class="metric-sub" id="ov-goal-sub">Target: &#8211;</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="prog-card-label">Progress to goal</div>
+        <div class="prog-goal-row"><span class="prog-goal-text" id="prog-goal-text">&#8211; kg &#8594; &#8211; kg</span><span class="prog-pct" id="ov-pct">0%</span></div>
+        <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+        <div style="font-size:12px;color:var(--text-2);" id="ov-eta">Keep going &#8212; every check-in counts!</div>
+      </div>
+      <div class="card" id="goal-forecast-card" style="border-color:rgba(29,158,117,0.2);">
+        <div class="card-label">🌿 Goal Forecast</div>
+        <div style="font-size:13px;color:var(--text-2);">Loading forecast...</div>
+      </div>
+      <div class="card">
+        <div class="card-label">This week's workouts</div>
+        <div style="font-size:14px;color:var(--text);" id="week-summary"></div>
+        <div class="streak-wrap" id="streak-dots"></div>
+      </div>
+      <div class="card" id="streak-card" style="border-color:rgba(212,83,126,0.2);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="card-label" style="margin-bottom:0;">Active streak</div>
+          <div id="streak-fire-badge" style="font-size:22px;"></div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px;">
+          <span id="streak-big-num" style="font-size:42px;font-weight:700;letter-spacing:-1px;color:var(--pink);line-height:1;">0</span>
+          <span style="font-size:16px;color:var(--text-2);">days</span>
+        </div>
+        <div id="streak-msg" style="font-size:13px;color:var(--text-2);margin-bottom:12px;"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Last 14 days</div>
+        <div id="streak-calendar" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);">
+          <div style="font-size:12px;color:var(--text-2);">Best streak</div>
+          <div id="streak-best" style="font-size:12px;font-weight:600;color:var(--text);">0 days</div>
+        </div>
+      </div>
+      <div class="juniper-card" id="juniper-card">
+        <div class="juniper-bubble" id="juniper-bubble">Hi! Loading...</div>
+        <div class="juniper-bubble-tail"></div>
+        <div class="juniper-svg-wrap">
+          <img id="juniper-img"
+               src="assets/mascot/muntjac_deer_happy.svg"
+               width="160" height="183"
+               alt="Juniper the deer"
+               style="display:block;">
+        </div>
+        <div id="juniper-name-label" style="font-size:11px;color:var(--text-3);margin-top:2px;letter-spacing:0.04em;">Juniper 🌿</div>
+      </div>
+    </div>
+
+    <!-- WORKOUTS -->
+    <div id="tab-workout" class="section">
+      <div class="week-nav-row">
+        <button class="week-nav-btn" onclick="changeWeek(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="week-nav-label" id="week-label">Week 1</span>
+        <button class="week-nav-btn" onclick="changeWeek(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+      <div class="card" id="workout-schedule"></div>
+      <div class="card" id="strength-routine-card" style="display:none;">
+        <div class="card-label">💪 Today's strength routine</div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:12px;line-height:1.5;">Use whatever weights and bands you have. Rest 45&#8211;60s between sets.</div>
+        <div id="strength-routine-content"></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text-3);border-top:0.5px solid var(--border);padding-top:10px;">As exercises get easier, reach for the next weight up. Progress is the goal, not perfection 🌸</div>
+      </div>
+      <div class="card">
+        <div class="card-label">📌 Bookmarked videos</div>
+        <div id="custom-links-list"></div>
+        <div id="links-empty" style="font-size:13px;color:var(--text-3);text-align:center;padding:14px 8px;display:none;">No bookmarks yet — add one below 🌿</div>
+      </div>
+      <div class="card">
+        <div class="card-label">&#43; Add a link</div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Label</label><input type="text" id="link-label" placeholder="e.g. 10 min warm up"></div>
+        <div class="form-group" style="margin-bottom:10px;"><label class="form-label">URL</label><input type="url" id="link-url" placeholder="https://youtube.com/..."></div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">Type</label><select id="link-type"><option value="pilates">Pilates</option><option value="running">Running / C25K</option><option value="strength">Strength</option><option value="yoga">Yoga</option><option value="walking">Walking</option><option value="cycling">Cycling</option><option value="swimming">Swimming</option><option value="dancing">Dancing</option><option value="rest">Other</option></select></div>
+        <button class="save-btn" onclick="addCustomLink()">Add link</button>
+        <div class="success-toast" id="link-toast" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">🗓️ Your weekly plan</div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5;">Choose what you'll do each day. This repeats every week until you change it. Set a focus and difficulty for each. 🌸</div>
+        <div id="plan-builder"></div>
+        <button class="save-btn" onclick="saveWorkoutPlan()" style="margin-top:6px;">Save weekly plan</button>
+        <div class="success-toast" id="plan-toast" style="margin-top:8px;"></div>
+        <button class="save-btn" onclick="exportWorkoutOutline()" style="margin-top:10px;background:none;border:0.5px solid var(--border-mid);color:var(--text);">📋 Export full workout outline</button>
+        <div style="font-size:11px;color:var(--text-3);margin-top:6px;line-height:1.5;">Generates a complete text breakdown of your plan you can copy and check with anyone.</div>
+      </div>
+    </div>
+
+    <!-- RECIPES -->
+    <div id="tab-meals" class="section">
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <button id="subnav-recipes"   onclick="showMealSubtab('recipes')"   style="flex:1;padding:9px;border-radius:var(--radius-sm);border:0.5px solid var(--pink);background:var(--pink);color:white;font-size:12px;font-weight:600;cursor:pointer;">Recipes</button>
+        <button id="subnav-planner"   onclick="showMealSubtab('planner')"   style="flex:1;padding:9px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:none;color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;">Planner</button>
+        <button id="subnav-shopping"  onclick="showMealSubtab('shopping')"  style="flex:1;padding:9px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:none;color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;">Shopping</button>
+        <button id="subnav-addrecipe" onclick="showMealSubtab('addrecipe')" style="flex:1;padding:9px;border-radius:var(--radius-sm);border:0.5px solid var(--border-mid);background:none;color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;">+ Add</button>
+      </div>
+      <div id="subtab-recipes">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:12px;line-height:1.5;">Tap any recipe to expand it. 🌿</div>
+        <div class="recipe-grid" id="recipe-grid"></div>
+      </div>
+      <div id="subtab-planner" style="display:none;">
+        <div class="card">
+          <div class="card-label">Plan your week</div>
+          <div class="picker-intro">Pick your meals for each day, then tap Generate to build your shopping list! 🛒</div>
+          <div id="meal-picker-days"></div>
+          <button class="gen-btn" onclick="generateShoppingList()">&#10024; Generate shopping list</button>
+        </div>
+      </div>
+      <div id="subtab-shopping" style="display:none;">
+        <div class="card">
+          <div class="card-label">🛒 Your shopping list</div>
+          <div id="shopping-list-content"><div class="empty">Plan your week first, then tap Generate!</div></div>
+          <button class="clear-btn" onclick="clearTicks()" style="margin-top:10px;width:100%;">Clear all ticks</button>
+        </div>
+      </div>
+      <div id="subtab-addrecipe" style="display:none;">
+        <div class="card">
+          <div class="card-label">&#9998; Add your own recipe</div>
+          <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5;">Your recipes appear in the Recipes tab and Week Planner. 🌿</div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Recipe name</label><input type="text" id="nr-name" placeholder="e.g. Miso salmon bowl"></div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label">Pick an emoji</label>
+            <div id="nr-emoji-picker" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="emoji-opt" data-emoji="🥗" onclick="pickEmoji(this)">🥗</span>
+              <span class="emoji-opt" data-emoji="🍚" onclick="pickEmoji(this)">🍚</span>
+              <span class="emoji-opt" data-emoji="🍵" onclick="pickEmoji(this)">🍵</span>
+              <span class="emoji-opt" data-emoji="🌯" onclick="pickEmoji(this)">🌯</span>
+              <span class="emoji-opt" data-emoji="🍜" onclick="pickEmoji(this)">🍜</span>
+              <span class="emoji-opt" data-emoji="🥘" onclick="pickEmoji(this)">🥘</span>
+              <span class="emoji-opt" data-emoji="🍳" onclick="pickEmoji(this)">🍳</span>
+              <span class="emoji-opt" data-emoji="🥑" onclick="pickEmoji(this)">🥑</span>
+              <span class="emoji-opt" data-emoji="🍝" onclick="pickEmoji(this)">🍝</span>
+              <span class="emoji-opt" data-emoji="🥪" onclick="pickEmoji(this)">🥪</span>
+              <span class="emoji-opt" data-emoji="🍲" onclick="pickEmoji(this)">🍲</span>
+              <span class="emoji-opt" data-emoji="🐟" onclick="pickEmoji(this)">🐟</span>
+            </div>
+            <input type="hidden" id="nr-emoji" value="🥗">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Category</label><select id="nr-category"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="soup">Soup</option><option value="flex">Flex / Weekend</option></select></div>
+            <div class="form-group"><label class="form-label">Time (mins)</label><input type="number" id="nr-time" placeholder="20" min="1" max="240"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Tags (comma-separated, optional)</label><input type="text" id="nr-tags" placeholder="e.g. high protein, quick, cozy"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Serves</label><input type="number" id="nr-serves" placeholder="1" min="1" max="10" value="1"></div>
+            <div class="form-group"><label class="form-label">Calories (optional)</label><input type="number" id="nr-calories" placeholder="e.g. 450" min="0"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Ingredients (one per line)</label><textarea id="nr-ingredients" placeholder="80g pasta&#10;1 chicken breast, sliced&#10;2 tbsp olive oil" rows="5"></textarea></div>
+          <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Method (one step per line)</label><textarea id="nr-steps" placeholder="Boil the pasta for 10 mins.&#10;Sear the chicken in olive oil for 4 mins each side.&#10;Toss together and serve." rows="5"></textarea></div>
+          <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Notes (optional)</label><textarea id="nr-notes" placeholder="Any tips, swaps, or serving ideas..." rows="3"></textarea></div>
+          <button class="save-btn" onclick="saveCustomRecipe()">Save recipe 🌿</button>
+          <div class="success-toast" id="recipe-toast" style="margin-top:8px;"></div>
+        </div>
+        <div class="card" id="custom-recipes-card" style="display:none;">
+          <div class="card-label">Your recipes</div>
+          <div id="custom-recipes-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div id="tab-stats" class="section">
+      <div class="card" style="border-color:rgba(212,83,126,0.3);">
+        <div class="card-label">Your level</div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="level-emoji" style="font-size:42px;line-height:1;">🌱</div>
+          <div style="flex:1;">
+            <div id="level-name" style="font-size:20px;font-weight:700;letter-spacing:-0.3px;color:var(--pink);">Seedling</div>
+            <div id="level-desc" style="font-size:12px;color:var(--text-2);margin-top:2px;">Just getting started</div>
+            <div style="margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:11px;color:var(--text-3);" id="pts-label">0 pts</span>
+                <span style="font-size:11px;color:var(--text-3);" id="pts-next">100 pts to next level</span>
+              </div>
+              <div class="prog-wrap" style="margin:0;"><div class="prog-fill" id="level-bar" style="width:0%;background:var(--pink);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">Total points</div><div class="metric-val" id="stat-pts">0<span> pts</span></div><div class="metric-sub">keep earning! 🌸</div></div>
+        <div class="metric"><div class="metric-label">Current streak</div><div class="metric-val" id="stat-streak">0<span> days</span></div><div class="metric-sub" id="stat-streak-sub">start today!</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">How to earn points</div>
+        <div class="tip-row"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text);">&#9989; Tick a workout</span><span style="font-size:14px;font-weight:700;color:var(--pink);">+10 pts</span></div></div>
+        <div class="tip-row"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text);">💧 Hit daily water goal</span><span style="font-size:14px;font-weight:700;color:var(--pink);">+5 pts</span></div></div>
+        <div class="tip-row"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text);">&#9878;&#65039; Log a check-in</span><span style="font-size:14px;font-weight:700;color:var(--pink);">+15 pts</span></div></div>
+        <div class="tip-row"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text);">🔥 3-day streak bonus</span><span style="font-size:14px;font-weight:700;color:var(--pink);">+10 pts</span></div></div>
+        <div class="tip-row" style="border:none;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text);">🔥🔥 7-day streak bonus</span><span style="font-size:14px;font-weight:700;color:var(--pink);">+25 pts</span></div></div>
+      </div>
+      <div class="card"><div class="card-label">Milestone badges</div><div id="badges-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div></div>
+      <div class="card"><div class="card-label">Level roadmap</div><div style="display:flex;flex-direction:column;gap:6px;" id="level-roadmap"></div></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="tab-log" class="section">
+      <div class="card">
+        <div class="card-label">Log a check-in</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Weight (kg)</label><input type="number" id="log-weight" step="0.1" min="40" max="150" placeholder="e.g. 72.5"></div>
+          <div class="form-group"><label class="form-label">Waist (cm)</label><input type="number" id="log-waist" step="0.5" placeholder="e.g. 80"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Hips (cm)</label><input type="number" id="log-hips" step="0.5" placeholder="e.g. 100"></div>
+          <div class="form-group"><label class="form-label">Chest (cm)</label><input type="number" id="log-chest" step="0.5" placeholder="e.g. 95"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;"><label class="form-label">How do you feel?</label><select id="log-mood"><option value="">Select...</option><option value="great">Great 🌟</option><option value="good">Good 😊</option><option value="okay">Okay 😐</option><option value="tired">Tired 😴</option><option value="low">Low 💙</option></select></div>
+        <button class="save-btn" onclick="saveLog()" style="margin-bottom:0;">Save check-in</button>
+        <div class="success-toast" id="log-success">&#10003; Check-in saved!</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-label" style="margin-bottom:0;">Trend chart</div>
+          <div style="display:flex;gap:5px;" id="chart-toggle-btns">
+            <button class="chart-tog active" onclick="switchChart('weight',this)">Weight</button>
+            <button class="chart-tog" onclick="switchChart('waist',this)">Waist</button>
+            <button class="chart-tog" onclick="switchChart('hips',this)">Hips</button>
+            <button class="chart-tog" onclick="switchChart('chest',this)">Chest</button>
+          </div>
+        </div>
+        <div class="chart-container"><canvas id="weightChart" role="img" aria-label="Trend chart"></canvas></div>
+        <div id="chart-empty-msg" style="display:none;text-align:center;padding:28px 16px;color:var(--text-2);font-size:14px;"></div>
+      </div>
+      <div class="card"><div class="card-label">All check-ins</div><div id="entries-list"></div></div>
+      <div class="card" style="border-color:rgba(74,158,224,0.2);">
+        <div class="card-label">&#9881;&#65039; Settings</div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5;">Your wellness day resets at your wake time, so the water tracker carries over correctly.</div>
+        <div class="form-row" style="margin-bottom:14px;">
+          <div class="form-group"><label class="form-label">&#8987; Wake up time</label><input type="time" id="settings-wake" onchange="renderIFTimes()"></div>
+          <div class="form-group"><label class="form-label">🌙 Sleep time</label><input type="time" id="settings-sleep" onchange="renderIFTimes()"></div>
+        </div>
+        <div class="form-row" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label class="form-label">💧 Daily water goal</label>
+            <input type="number" id="settings-watergoal" min="500" max="6000" step="100" placeholder="2000">
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:2px;">
+            <span style="font-size:13px;color:var(--text-2);">ml per day</span>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;margin-top:4px;">Goal forecast settings</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;line-height:1.5;">Used only for BMR calculation &mdash; gives you a personalised calorie estimate and goal timeline.</div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <div class="form-group"><label class="form-label">Height (cm)</label><input type="number" id="settings-height" placeholder="e.g. 165" min="100" max="230"></div>
+          <div class="form-group"><label class="form-label">Age</label><input type="number" id="settings-age" placeholder="e.g. 25" min="16" max="100"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Biological sex <span style="font-weight:400;color:var(--text-3);">(for calculation only)</span></label>
+          <select id="settings-sex">
+            <option value="">Prefer not to say / use average</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Current activity level</label>
+          <select id="settings-activity">
+            <option value="1.2">Sedentary (desk job, little/no exercise)</option>
+            <option value="1.375" selected>Lightly active (1&ndash;3 days/week)</option>
+            <option value="1.55">Moderately active (3&ndash;5 days/week)</option>
+            <option value="1.725">Very active (6&ndash;7 days/week)</option>
+            <option value="1.9">Extremely active (physical job + daily exercise)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Preferred approach</label>
+          <select id="settings-lossmethod" onchange="toggleIfWindow()">
+            <option value="gentle">Gentle (~300 kcal/day deficit, 0.25&ndash;0.35 kg/week)</option>
+            <option value="moderate" selected>Moderate (~500 kcal/day deficit, 0.4&ndash;0.6 kg/week)</option>
+            <option value="faster">Faster (~750 kcal/day deficit, 0.6&ndash;0.8 kg/week)</option>
+            <option value="if">Intermittent fasting</option>
+          </select>
+        </div>
+        <div id="if-window-row" style="display:none;margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">Eating window</label>
+            <select id="settings-ifwindow" onchange="renderIFTimes()">
+              <option value="16:8">16:8 &mdash; 8-hour eating window</option>
+              <option value="18:6">18:6 &mdash; 6-hour eating window</option>
+              <option value="20:4">20:4 &mdash; 4-hour eating window</option>
+              <option value="omad">OMAD &mdash; one meal a day (~2hr window)</option>
+              <option value="custom">Custom &mdash; set your own times</option>
+            </select>
+          </div>
+          <div id="if-times-display"></div>
+          <div id="if-custom-row" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Eating starts</label>
+                <input type="time" id="settings-if-start" onchange="renderIFTimes()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Eating ends</label>
+                <input type="time" id="settings-if-end" onchange="renderIFTimes()">
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="save-btn" onclick="saveSettings()">Save settings</button>
+        <div class="success-toast" id="settings-toast" style="margin-top:8px;"></div>
+      </div>
+      <div class="card" style="border-color:rgba(212,83,126,0.2);">
+        <div class="card-label">💾 Backup &amp; restore</div>
+        <div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:14px;">Exports everything: check-ins, weight history, photos, workouts, water, recipes, plan &mdash; the lot. Keep one before any big changes. 🌸</div>
+        <button class="save-btn" onclick="exportData()" style="margin-bottom:10px;">&#8595; Download backup (.json)</button>
+        <button class="save-btn" onclick="document.getElementById('import-input').click()" style="background:none;border:0.5px solid var(--border-mid);color:var(--text);">&#8593; Restore from backup</button>
+        <input type="file" id="import-input" accept=".json" onchange="importData(event)" style="position:absolute;opacity:0;width:0;height:0;">
+        <div class="success-toast" id="backup-toast" style="margin-top:10px;"></div>
+      </div>
+      <div class="card" style="border-color:rgba(200,60,60,0.25);">
+        <div class="card-label" style="color:#C83C3C;">⚠️ Danger zone</div>
+        <div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:14px;">Permanently erase everything &mdash; check-ins, photos, plans, settings &mdash; and start fresh. Please download a backup first; this cannot be undone.</div>
+        <button class="save-btn" onclick="clearAllData()" style="background:none;border:0.5px solid #C83C3C;color:#C83C3C;">Clear all data &amp; restart</button>
+        <div class="success-toast" id="clear-toast" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">📸 Progress polaroids</div>
+        <div style="font-size:13px;color:var(--text-2);line-height:1.5;margin-bottom:12px;">After each check-in you can add a photo. They'll appear here as polaroids. 🌸</div>
+        <div id="polaroid-gallery"><div class="empty">No polaroids yet &#8212; log a check-in to add your first one!</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('overview',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home
+    </button>
+    <button class="tab-btn" onclick="showTab('workout',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Workouts
+    </button>
+    <button class="tab-btn" onclick="showTab('meals',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Recipes
+    </button>
+    <button class="tab-btn" onclick="showTab('stats',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Stats
+    </button>
+    <button class="tab-btn" onclick="showTab('log',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress
+    </button>
+  </nav>
+</div>
+
+<!-- Dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<!-- App scripts — order matters -->
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/water.js"></script>
+<script src="js/workout.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/polaroids.js"></script>
+<script src="js/mascot.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

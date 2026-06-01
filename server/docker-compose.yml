@@ -1,0 +1,12 @@
+# PLACEHOLDER — Kamil builds this
+# TODO: add services (app, db, etc.)
+
+version: '3.9'
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    # TODO: add DB service, volumes, env vars
